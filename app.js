@@ -1,10 +1,10 @@
-import { FaceDetector, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+import { ObjectDetector, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 
 const $ = id => document.getElementById(id);
 const video = $("sourceVideo");
 let file=null, objectUrl=null, detector=null, audioCtx=null, audioSource=null, busy=false;
 let candidates=[], selected=[], faceCenter=null, scanFrames=[];
-const MODEL_URL="https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite";
+const MODEL_URL="https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float32/1/efficientdet_lite0.tflite";
 const WASM_URL="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
 const fmt=n=>n<1024**3?(n/1024**2).toFixed(0)+" MB":(n/1024**3).toFixed(2)+" GB";
 const clock=s=>{const m=Math.floor(s/60),r=Math.floor(s%60);return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0")};
@@ -26,7 +26,7 @@ async function initDetector(){
  if(detector)return;
  setStatus("Descargando detector de personas…",3);
  const vision=await FilesetResolver.forVisionTasks(WASM_URL);
- detector=await FaceDetector.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL_URL,delegate:"CPU"},runningMode:"VIDEO",minDetectionConfidence:.45});
+ detector=await ObjectDetector.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL_URL,delegate:"CPU"},runningMode:"VIDEO",scoreThreshold:.35,categoryAllowlist:["person"]});
 }
 function seek(t){
  return new Promise((resolve,reject)=>{
@@ -38,7 +38,7 @@ function seek(t){
 }
 async function scan(){
  await initDetector();
- const duration=video.duration, step=2, canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
+ const duration=video.duration, step=Math.max(2,duration/240), canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});
  canvas.width=160;canvas.height=90;
  let previous=null;scanFrames=[];
  for(let t=0;t<duration;t+=step){
@@ -52,7 +52,7 @@ async function scan(){
   setStatus("Analizando imágenes: "+clock(t)+" / "+clock(duration),8+Math.min(72,t/duration*72));
  }
  const clipLen=Math.min(35,Math.max(18,duration/5));
- const stepWindow=Math.max(5,Math.floor(clipLen/3));
+ const stepWindow=Math.max(step,Math.floor(clipLen/2));
  candidates=[];
  for(let start=0;start+Math.min(12,duration)<=duration;start+=stepWindow){
   const end=Math.min(duration,start+clipLen),items=scanFrames.filter(x=>x.t>=start&&x.t<end);
