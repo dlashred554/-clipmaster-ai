@@ -1,28 +1,24 @@
-# CLIPMASTER AI · Motor 0.3.2
+# CLIPMASTER AI — Motor de clipping local
 
-## Qué incluye esta versión
-- Interfaz renovada y responsive.
-- Carga y previsualización local de vídeo.
-- Modo Automático / Manual.
-- Transcripción local con Whisper Tiny mediante Transformers.js (WASM FP32 para evitar la ruta de pesos cuantizados que provocaba el fallo de inicialización).
-- Extracción local de audio con FFmpeg.wasm; el worker ESM se sirve desde el propio GitHub Pages para evitar el bloqueo de workers entre dominios.
-- Texto de transcripción editable.
-- Vista previa de subtítulos con estilos Limpio, Caja y Karaoke.
-- Tamaño y posición vertical configurables.
-- Exportación de subtítulos SRT cuando Whisper devuelve marcas de tiempo.
+## Qué hace esta versión
+- Carga el vídeo desde el dispositivo mediante URL local; no lo sube a un servidor de CLIPMASTER.
+- Analiza fotogramas por intervalos adaptados a la duración del vídeo para reducir el trabajo con archivos largos.
+- Usa MediaPipe Object Detector (EfficientDet Lite0) para localizar personas.
+- Puntúa ventanas temporales por presencia de personas, confianza de detección y cambios visuales/movimiento.
+- Selecciona ventanas que no se solapan para evitar clips repetidos del mismo tramo.
+- Exporta clips verticales 9:16 en WebM, sin subtítulos, textos ni marcas de agua.
+- Durante la exportación vuelve a detectar personas para ajustar el encuadre.
 
-## Qué NO hace todavía
-Esta versión no detecta automáticamente los mejores momentos, no identifica quién habla, no sigue personas, no permite aún seleccionar una persona pulsando sobre ella y no exporta clips de vídeo. Esas partes requieren los siguientes módulos del motor. No se debe confundir la transcripción real con un sistema completo de clipping.
+## Límites importantes
+- La selección es heurística: detecta personas y movimiento; no entiende semánticamente si una conversación o una frase es viral/interesante.
+- La detección de personas depende de que sean visibles y del modelo descargado.
+- No hay garantía de que un navegador pueda decodificar todos los vídeos de 9 GB. El vídeo se lee localmente, pero el códec, la RAM, el espacio temporal y el navegador imponen límites.
+- La exportación se realiza en tiempo real para conservar el audio y el vídeo.
+- Requiere conexión la primera vez para descargar MediaPipe, su modelo y WASM.
+- Salida WebM; la compatibilidad depende del navegador. Se recomienda Chrome o Edge actualizado.
 
-## Publicación en GitHub Pages
-1. Descarga y descomprime el ZIP.
-2. En tu repositorio `-clipmaster-ai`, reemplaza `index.html`, `styles.css`, `app.js` y `README.md` por los de esta carpeta.
-3. Haz Commit changes.
-4. Espera a que GitHub Pages publique la nueva versión y recarga con Ctrl + F5.
+## Privacidad
+El archivo de vídeo no se envía a un backend de CLIPMASTER. Los recursos del detector se descargan desde jsDelivr y Google Storage.
 
-## Requisitos / límites
-- La primera transcripción descarga el modelo Whisper Tiny y los archivos FFmpeg.wasm desde sus distribuidores públicos.
-- El vídeo y el audio se procesan en el navegador; no se suben a un backend de CLIPMASTER.
-- Se necesita conexión para descargar las librerías y el modelo la primera vez.
-- La velocidad depende del PC, memoria RAM, navegador y duración del vídeo. Whisper Tiny prioriza ligereza; puede cometer errores y el texto se puede corregir.
-- Para vídeos largos, conviene probar primero con un archivo corto.
+## Publicación
+GitHub Pages sirve index.html, styles.css y app.js.
