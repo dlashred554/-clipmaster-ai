@@ -35,9 +35,9 @@ document.querySelectorAll(".style-choice").forEach(b=>b.onclick=()=>{document.qu
 $("transcriptResult").addEventListener("input",()=>{const t=$("transcriptResult").value;$("wordCount").textContent=`${t.trim()?t.trim().split(/\s+/).length:0} palabras`;renderSubtitle(t.slice(0,90));$("downloadSrt").disabled=!t.trim();});
 async function loadFFmpeg(){
  if(ffmpeg)return ffmpeg;ffmpeg=new FFmpeg();ffmpeg.on("log",({message})=>{if(message.includes("time="))$("engineNote").textContent="Extrayendo audio…";});
- const base="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
- // El worker personalizado carga el core clásico con importScripts().
- // Convertimos JS y WASM en blob URLs para evitar importar el core UMD como módulo ESM.
+ const base="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
+ // El worker de FFmpeg es un módulo: importar el core ESM desde blob evita
+ // el bloqueo de importación entre orígenes y conserva el WASM asociado.
  const [coreURL,wasmURL]=await Promise.all([
   toBlobURL(`${base}/ffmpeg-core.js`,"text/javascript"),
   toBlobURL(`${base}/ffmpeg-core.wasm`,"application/wasm")
