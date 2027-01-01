@@ -1,11 +1,11 @@
-# CLIPMASTER AI · Motor 0.3.1
+# CLIPMASTER AI · Motor 0.3.2
 
 ## Qué incluye esta versión
 - Interfaz renovada y responsive.
 - Carga y previsualización local de vídeo.
 - Modo Automático / Manual.
 - Transcripción local con Whisper Tiny mediante Transformers.js (WASM FP32 para evitar la ruta de pesos cuantizados que provocaba el fallo de inicialización).
-- Extracción local de audio con FFmpeg.wasm.
+- Extracción local de audio con FFmpeg.wasm; el worker ESM se sirve desde el propio GitHub Pages para evitar el bloqueo de workers entre dominios.
 - Texto de transcripción editable.
 - Vista previa de subtítulos con estilos Limpio, Caja y Karaoke.
 - Tamaño y posición vertical configurables.
