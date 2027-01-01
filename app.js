@@ -53,13 +53,27 @@ $("transcribeButton").addEventListener("click",async()=>{
  if(!file)return;
  $("transcribeButton").disabled=true;$("engineNote").textContent="Preparando motor local…";status("Cargando motor de audio…",5);
  try{
-  if(!asr){env.allowLocalModels=false;asr=await pipeline("automatic-speech-recognition","Xenova/whisper-tiny",{progress_callback:p=>{if(p.status==="progress")status(`Descargando modelo de transcripción (${p.file||"modelo"})…`,Math.min(35,5+(p.progress||0)*.3));}});}
+  if(!asr){
+   env.allowLocalModels=false;
+   asr=await pipeline("automatic-speech-recognition","Xenova/whisper-tiny",{
+    device:"wasm",
+    dtype:"fp32",
+    progress_callback:p=>{
+     if(p.status==="progress"){
+      const pct=Number.isFinite(p.progress)?p.progress:0;
+      status(`Descargando Whisper FP32 (${p.file||"archivo"})…`,Math.min(38,5+pct*.33));
+     }else if(p.status==="done"){
+      status("Preparando el modelo Whisper…",38);
+     }
+    }
+   });
+  }
   status("Extrayendo el audio del vídeo…",40);const wav=await extractAudio();status("Preparando audio…",55);const audio=await wavToFloat(wav);
   status("Whisper está transcribiendo. Puede tardar…",65);
   const out=await asr(audio,{language:"spanish",task:"transcribe",return_timestamps:true,chunk_length_s:30,stride_length_s:5});
   chunks=(out.chunks||[]).map(c=>({start:c.timestamp?.[0]??0,end:c.timestamp?.[1]??0,text:c.text||""})).filter(c=>c.text.trim());
   $("transcriptResult").value=out.text||chunks.map(c=>c.text).join(" ");$("transcriptStatus").textContent="Transcripción generada localmente";$("transcriptResult").dispatchEvent(new Event("input"));$("downloadSrt").disabled=!chunks.length;status("Transcripción terminada.",100);$("engineNote").textContent="Motor Whisper listo. El texto se ha procesado en este navegador.";
- }catch(err){console.error(err);status("No se pudo completar la transcripción.",100);$("engineNote").textContent=`Error: ${err.message||err}. Comprueba tu conexión e inténtalo de nuevo.`;}
+ }catch(err){console.error(err);status("No se pudo completar la transcripción.",100);$("engineNote").textContent=`No se pudo iniciar Whisper: ${err.message||err}. Recarga la página y vuelve a intentarlo; si se repite, puede ser una incompatibilidad del modelo o falta de memoria.`;}
  finally{$("transcribeButton").disabled=false;}
 });
 $("analyzeButton").addEventListener("click",()=>{
