@@ -1,139 +1,66 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090d18">
-  <title>CLIPMASTER AI — Estudio de clipping</title>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b12">
+<title>CLIPMASTER AI — Estudio de clipping</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#" aria-label="CLIPMASTER AI">
-        <span class="brand-mark">C</span><span>CLIPMASTER <i>AI</i></span>
-      </a>
-      <div class="workspace-label">ESTUDIO</div>
-      <nav>
-        <a class="nav-item active" href="#"><span>▣</span> Crear clips</a>
-        <a class="nav-item" href="#library"><span>▤</span> Biblioteca</a>
-        <a class="nav-item" href="#settings"><span>⚙</span> Ajustes</a>
-      </nav>
-      <div class="sidebar-bottom">
-        <div class="local-pill"><span></span> Procesamiento local</div>
-        <p>Tus vídeos permanecen en tu dispositivo.</p>
-        <div class="version">CLIPMASTER AI · MVP 0.2</div>
-      </div>
-    </aside>
-
-    <main class="main">
-      <header class="topbar">
-        <div>
-          <div class="eyebrow">TU ESTUDIO DE VÍDEO</div>
-          <h1>Crear clips</h1>
-        </div>
-        <div class="top-status"><span class="status-dot"></span> Proyecto local</div>
-      </header>
-
-      <section class="intro">
-        <div>
-          <div class="eyebrow blue">DE VÍDEO LARGO A CLIPS VERTICALES</div>
-          <h2>Encuentra los momentos<br><em>que merecen ser vistos.</em></h2>
-          <p>Prepara tu vídeo y configura el estilo de recorte. El motor de análisis inteligente se añadirá en las siguientes fases.</p>
-        </div>
-        <div class="intro-icon">✂</div>
-      </section>
-
-      <section class="workspace-grid">
-        <div class="panel upload-panel">
-          <div class="panel-heading">
-            <div><span class="step">01</span><h3>Vídeo original</h3></div>
-            <span class="muted small">MP4 · MOV · WEBM</span>
-          </div>
-          <label class="dropzone" id="dropzone" for="videoFile">
-            <input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/webm,video/*">
-            <div class="upload-symbol">↑</div>
-            <strong>Arrastra tu vídeo aquí</strong>
-            <span>o pulsa para seleccionar un archivo</span>
-            <small>El archivo se abre localmente en tu navegador.</small>
-          </label>
-          <div class="file-info hidden" id="fileInfo">
-            <div class="file-icon">▶</div>
-            <div class="file-details"><strong id="fileName">—</strong><span id="fileMeta">—</span></div>
-            <button class="text-button" id="removeVideo" type="button">Quitar</button>
-          </div>
-          <div class="preview-wrap hidden" id="previewWrap">
-            <video id="sourceVideo" controls playsinline></video>
-          </div>
-          <div class="empty-note" id="emptyNote">Todavía no has seleccionado ningún vídeo.</div>
-        </div>
-
-        <div class="panel settings-panel" id="settings">
-          <div class="panel-heading"><div><span class="step">02</span><h3>Configuración</h3></div></div>
-          <div class="setting">
-            <label>Formato de salida</label>
-            <div class="format-choice selected"><span class="phone-icon">▯</span><div><b>Vertical 9:16</b><small>1080 × 1920 · TikTok / Reels / Shorts</small></div><span class="check">✓</span></div>
-          </div>
-          <div class="setting">
-            <label>Modo de edición</label>
-            <div class="mode-switch" role="group" aria-label="Modo de edición">
-              <button class="mode-button active" id="automaticMode" type="button" aria-pressed="true"><span>✦</span><b>Automático</b><small>La IA decide</small></button>
-              <button class="mode-button" id="manualMode" type="button" aria-pressed="false"><span>⌘</span><b>Manual</b><small>Tú controlas</small></button>
-            </div>
-            <small class="help" id="modeDescription">Analiza el vídeo completo y propone el máximo de clips distintos que tengan calidad suficiente.</small>
-          </div>
-          <div class="setting">
-            <label>Transcripción</label>
-            <div class="choice-stack">
-              <label class="choice-row"><input type="radio" name="transcription" value="auto" checked><span><b>Generarla automáticamente</b><small>La aplicación transcribirá el audio.</small></span></label>
-              <label class="choice-row"><input type="radio" name="transcription" value="manual"><span><b>Pegar mi transcripción</b><small>Usar texto que yo proporcione.</small></span></label>
-            </div>
-            <textarea id="transcriptInput" class="transcript-input hidden" rows="5" placeholder="Pega aquí la transcripción del vídeo..."></textarea>
-          </div>
-          <div class="setting">
-            <label>Encuadre del personaje</label>
-            <div class="select-like"><span>🎙</span><b id="trackingLabel">Seguir al que está hablando</b><span class="auto-tag">AUTO</span></div>
-            <small class="help" id="trackingHelp">El modo automático cambiará de hablante cuando detecte un cambio en la conversación.</small>
-            <div class="manual-person-box hidden" id="manualPersonBox">
-              <div class="manual-person-icon">◎</div>
-              <div><b>Seleccionar persona en el vídeo</b><small>En el editor manual podrás pulsar directamente sobre la persona que quieras seguir. La detección visual se conectará en la fase del motor de seguimiento.</small></div>
-            </div>
-          </div>
-          <div class="setting">
-            <label>Selección de clips</label>
-            <div class="select-like"><span>✦</span><b>Máximos posibles · sin repetidos</b></div>
-            <small class="help">Se priorizarán momentos distintos y con contexto suficiente, evitando publicar varias veces la misma escena.</small>
-          </div>
-          <div class="setting">
-            <label>Subtítulos</label>
-            <div class="toggle-row"><span>Subtítulos automáticos</span><span class="coming">FASE SIGUIENTE</span></div>
-          </div>
-          <button class="primary-button" id="analyzeButton" disabled><span>✦</span> Analizar vídeo completo <span>→</span></button>
-          <p class="button-hint" id="buttonHint">Selecciona un vídeo para continuar.</p>
-        </div>
-      </section>
-
-      <section class="panel progress-panel hidden" id="progressPanel">
-        <div class="panel-heading"><div><span class="step">03</span><h3>Preparación del vídeo</h3></div><span class="muted small" id="progressLabel">0%</span></div>
-        <div class="progress-track"><div id="progressBar"></div></div>
-        <p id="progressText">Leyendo información del vídeo…</p>
-      </section>
-
-      <section class="panel results-panel" id="library">
-        <div class="panel-heading">
-          <div><span class="step">04</span><h3>Tus clips</h3></div>
-          <span class="muted small" id="clipCount">0 clips</span>
-        </div>
-        <div class="results-empty">
-          <div class="results-art">▱</div>
-          <strong>Aún no hay clips</strong>
-          <p>Los clips aparecerán aquí cuando se conecte el motor real de análisis, seguimiento y exportación. Esta versión todavía no genera archivos de vídeo.</p>
-        </div>
-      </section>
-
-      <footer>CLIPMASTER AI <span>·</span> Hecho para editar localmente <span>·</span> Los derechos del vídeo original siguen siendo de su titular.</footer>
-    </main>
+<div class="shell">
+<aside class="sidebar">
+ <a class="brand" href="#"><span class="brand-mark">C</span><span>CLIPMASTER <i>AI</i></span></a>
+ <div class="side-label">ESTUDIO</div><a class="nav active" href="#create">▣ <span>Crear clips</span></a>
+ <a class="nav" href="#results">▤ <span>Biblioteca</span></a>
+ <div class="side-bottom"><span class="local-pill"><i></i> Procesamiento local</span><p>El vídeo se procesa en tu navegador. No se sube a un servidor.</p><small>CLIPMASTER AI · MOTOR 0.3</small></div>
+</aside>
+<main id="create">
+<header class="topbar"><div><div class="eyebrow">TU ESTUDIO DE VÍDEO</div><h1>Crear clips</h1></div><div class="local-status"><i></i> Proyecto local</div></header>
+<section class="hero"><div class="eyebrow">DE VÍDEO LARGO A CLIPS VERTICALES</div><h2>Encuentra los momentos<br><em>que merecen ser vistos.</em></h2><p>Analiza, transcribe y prepara vídeos verticales sin subir tus archivos.</p><div class="hero-mark">✳</div></section>
+<section class="workspace">
+ <section class="panel source">
+  <div class="panel-title"><div><span class="step">01</span><h3>Vídeo original</h3></div><small>MP4 · MOV · WEBM</small></div>
+  <label class="dropzone" id="dropzone" for="videoFile"><input id="videoFile" type="file" accept="video/*"><span class="upload-icon">↑</span><b>Arrastra tu vídeo aquí</b><span>o pulsa para seleccionar un archivo</span><small>Se abre localmente en tu dispositivo.</small></label>
+  <div class="file-card hidden" id="fileInfo"><div class="file-symbol">▶</div><div class="file-meta"><b id="fileName">—</b><small id="fileDetails">—</small></div><button id="removeVideo" class="quiet">Quitar</button></div>
+  <div class="video-stage hidden" id="videoStage"><video id="sourceVideo" controls playsinline></video><div id="subtitlePreview" class="subtitle-preview style-box hidden">Aquí aparecerán tus subtítulos</div></div>
+  <p class="empty-note" id="emptyNote">Todavía no has seleccionado ningún vídeo.</p>
+ </section>
+ <section class="panel settings">
+  <div class="panel-title"><div><span class="step">02</span><h3>Configuración</h3></div></div>
+  <div class="field"><label>Formato de salida</label><div class="format-card"><span class="phone">▯</span><div><b>Vertical 9:16</b><small>1080 × 1920 · TikTok / Reels / Shorts</small></div><span class="tick">✓</span></div></div>
+  <div class="field"><label>Modo de edición</label><div class="mode-grid">
+   <button id="automaticMode" class="mode active" aria-pressed="true"><b>✦ Automático</b><small>La IA decide</small></button>
+   <button id="manualMode" class="mode" aria-pressed="false"><b>⌘ Manual</b><small>Tú controlas</small></button>
+  </div><p class="help" id="modeDescription">Analiza el vídeo y prepara los momentos distintos que tengan calidad suficiente.</p></div>
+  <div class="field"><label>Transcripción</label><div class="transcription-options">
+   <label class="radio-card"><input type="radio" name="transcription" value="auto" checked><span><b>Generarla automáticamente</b><small>Whisper reconoce el audio en tu navegador.</small></span></label>
+   <label class="radio-card"><input type="radio" name="transcription" value="manual"><span><b>Pegar mi transcripción</b><small>Usar el texto que yo proporcione.</small></span></label>
   </div>
-  <script src="app.js"></script>
-</body>
-</html>
+  <textarea id="transcriptInput" class="transcript-input hidden" rows="4" placeholder="Pega aquí tu transcripción..."></textarea>
+  <button id="transcribeButton" class="secondary-button" disabled>✦ Transcribir vídeo</button>
+  <div class="engine-note" id="engineNote">El modelo de transcripción se descargará la primera vez. Después podrá reutilizarse desde la caché del navegador.</div>
+  </div>
+  <div class="field"><label>Estilo de subtítulos</label>
+   <div class="style-grid">
+    <button class="style-choice" data-style="clean">Limpio</button><button class="style-choice active" data-style="box">Caja</button><button class="style-choice" data-style="karaoke">Karaoke</button>
+   </div>
+   <div class="subtitle-controls">
+    <label class="check-line"><input id="showSubtitles" type="checkbox" checked> Mostrar vista previa de subtítulos</label>
+    <label class="slider-label">Tamaño <input id="subtitleSize" type="range" min="18" max="42" value="27"></label>
+    <label class="slider-label">Posición vertical <input id="subtitlePosition" type="range" min="8" max="35" value="15"></label>
+   </div>
+   <p class="help">Los subtítulos se muestran como una capa independiente. No alteran el vídeo original ni cubren toda la imagen.</p>
+  </div>
+  <div class="field"><label>Encuadre del personaje</label><div class="format-card"><span>◎</span><div><b id="trackingLabel">Seguir al que está hablando</b><small id="trackingHelp">Seguimiento automático: fase siguiente.</small></div><span class="auto-tag">AUTO</span></div><div id="manualPersonBox" class="manual-hint hidden">En el editor manual podrás pulsar sobre la persona directamente en el vídeo para seleccionarla.</div></div>
+  <button id="analyzeButton" class="primary-button" disabled>Preparar vídeo <span>→</span></button><p class="button-hint" id="buttonHint">Selecciona un vídeo para comenzar.</p>
+ </section>
+</section>
+<section id="progressPanel" class="panel progress hidden"><div class="panel-title"><div><span class="step">03</span><h3>Motor de transcripción</h3></div><b id="progressLabel">0%</b></div><div class="progress-track"><div id="progressBar"></div></div><p id="progressText">Esperando...</p></section>
+<section id="results" class="panel results"><div class="panel-title"><div><span class="step">04</span><h3>Transcripción</h3></div><button id="downloadSrt" class="quiet" disabled>Descargar SRT</button></div><textarea id="transcriptResult" class="result-text" placeholder="La transcripción aparecerá aquí. Podrás corregir el texto antes de seguir." rows="7"></textarea><div class="result-footer"><span id="wordCount">0 palabras</span><span id="transcriptStatus">Sin transcripción</span></div></section>
+<footer>CLIPMASTER AI · Procesamiento local · Respeta los derechos del vídeo original.</footer>
+</main></div>
+<script type="module" src="app.js"></script>
+</body></html>

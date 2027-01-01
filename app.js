@@ -1,116 +1,73 @@
-const fileInput = document.getElementById('videoFile');
-const dropzone = document.getElementById('dropzone');
-const sourceVideo = document.getElementById('sourceVideo');
-const fileInfo = document.getElementById('fileInfo');
-const fileName = document.getElementById('fileName');
-const fileMeta = document.getElementById('fileMeta');
-const previewWrap = document.getElementById('previewWrap');
-const emptyNote = document.getElementById('emptyNote');
-const analyzeButton = document.getElementById('analyzeButton');
-const buttonHint = document.getElementById('buttonHint');
-const progressPanel = document.getElementById('progressPanel');
-let currentUrl = null;
-let currentFile = null;
+import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.2.0";
+import { FFmpeg } from "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js";
+import { fetchFile, toBlobURL } from "https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js";
 
-const formatBytes = bytes => {
-  if (bytes < 1024**2) return `${(bytes/1024).toFixed(0)} KB`;
-  if (bytes < 1024**3) return `${(bytes/1024**2).toFixed(1)} MB`;
-  return `${(bytes/1024**3).toFixed(2)} GB`;
-};
-const formatTime = seconds => {
-  if (!Number.isFinite(seconds)) return 'Duración no disponible';
-  const h = Math.floor(seconds/3600), m = Math.floor(seconds%3600/60), s = Math.floor(seconds%60);
-  return h ? `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `${m}:${String(s).padStart(2,'0')}`;
-};
-
-function loadFile(file) {
-  if (!file) return;
-  if (!file.type.startsWith('video/')) {
-    alert('Selecciona un archivo de vídeo compatible.');
-    return;
-  }
-  if (currentUrl) URL.revokeObjectURL(currentUrl);
-  currentFile = file;
-  currentUrl = URL.createObjectURL(file);
-  sourceVideo.src = currentUrl;
-  fileName.textContent = file.name;
-  fileMeta.textContent = `${formatBytes(file.size)} · Leyendo duración…`;
-  fileInfo.classList.remove('hidden');
-  previewWrap.classList.remove('hidden');
-  emptyNote.classList.add('hidden');
-  analyzeButton.disabled = true;
-  buttonHint.textContent = 'Preparando vista previa…';
-
-  sourceVideo.onloadedmetadata = () => {
-    fileMeta.textContent = `${formatBytes(file.size)} · ${formatTime(sourceVideo.duration)}`;
-    analyzeButton.disabled = false;
-    buttonHint.textContent = 'Vídeo cargado. El análisis inteligente se incorporará en la siguiente fase.';
-  };
-  sourceVideo.onerror = () => {
-    buttonHint.textContent = 'No se pudo leer este vídeo. Prueba con MP4 H.264.';
-  };
+const $ = id => document.getElementById(id);
+const input=$("videoFile"), video=$("sourceVideo"), drop=$("dropzone");
+let file=null, objectUrl=null, ffmpeg=null, asr=null, chunks=[], currentStyle="box";
+const fmtBytes=n=>n<1048576?`${(n/1024).toFixed(0)} KB`:`${(n/1048576).toFixed(1)} MB`;
+const time=s=>{s=Math.max(0,s||0);return `${String(Math.floor(s/60)).padStart(2,"0")}:${(s%60).toFixed(2).padStart(5,"0")}`};
+function status(t,p){$("progressPanel").classList.remove("hidden");$("progressText").textContent=t;$("progressLabel").textContent=`${Math.round(p)}%`;$("progressBar").style.width=`${p}%`;}
+function loadFile(f){
+ if(!f||!f.type.startsWith("video/"))return alert("Selecciona un vídeo compatible.");
+ if(objectUrl)URL.revokeObjectURL(objectUrl);file=f;objectUrl=URL.createObjectURL(f);video.src=objectUrl;
+ $("fileInfo").classList.remove("hidden");$("fileName").textContent=f.name;$("fileDetails").textContent=`${fmtBytes(f.size)} · Leyendo duración…`;
+ $("videoStage").classList.remove("hidden");$("emptyNote").classList.add("hidden");$("transcribeButton").disabled=false;$("analyzeButton").disabled=false;
+ video.onloadedmetadata=()=>{$("fileDetails").textContent=`${fmtBytes(f.size)} · ${time(video.duration)}`;$("buttonHint").textContent="Vídeo listo. Puedes transcribirlo o pegar tu texto.";};
 }
-
-fileInput.addEventListener('change', e => loadFile(e.target.files[0]));
-['dragenter','dragover'].forEach(name => dropzone.addEventListener(name, e => {
-  e.preventDefault(); dropzone.classList.add('dragover');
-}));
-['dragleave','drop'].forEach(name => dropzone.addEventListener(name, e => {
-  e.preventDefault(); dropzone.classList.remove('dragover');
-}));
-dropzone.addEventListener('drop', e => loadFile(e.dataTransfer.files[0]));
-
-document.getElementById('removeVideo').addEventListener('click', () => {
-  if (currentUrl) URL.revokeObjectURL(currentUrl);
-  currentUrl = null; currentFile = null;
-  sourceVideo.removeAttribute('src'); sourceVideo.load();
-  fileInput.value = '';
-  fileInfo.classList.add('hidden'); previewWrap.classList.add('hidden');
-  emptyNote.classList.remove('hidden'); analyzeButton.disabled = true;
-  buttonHint.textContent = 'Selecciona un vídeo para continuar.';
-});
-
-analyzeButton.addEventListener('click', () => {
-  if (!currentFile) return;
-  progressPanel.classList.remove('hidden');
-  document.getElementById('progressLabel').textContent = 'Preparación';
-  document.getElementById('progressBar').style.width = '100%';
-  document.getElementById('progressText').textContent =
-    'Vídeo cargado correctamente. Esta versión es la base de la aplicación: todavía no ejecuta detección de momentos ni exporta clips. Esas funciones se implementarán en las siguientes fases.';
-  buttonHint.textContent = 'La preparación local ha terminado.';
-  progressPanel.scrollIntoView({behavior:'smooth', block:'nearest'});
-});
-
-
-// UI state for automatic/manual editing and transcription preference.
-const automaticMode = document.getElementById('automaticMode');
-const manualMode = document.getElementById('manualMode');
-const modeDescription = document.getElementById('modeDescription');
-const transcriptInput = document.getElementById('transcriptInput');
-const manualPersonBox = document.getElementById('manualPersonBox');
-const trackingLabel = document.getElementById('trackingLabel');
-const trackingHelp = document.getElementById('trackingHelp');
-
-function setMode(mode) {
-  const isManual = mode === 'manual';
-  automaticMode.classList.toggle('active', !isManual);
-  manualMode.classList.toggle('active', isManual);
-  automaticMode.setAttribute('aria-pressed', String(!isManual));
-  manualMode.setAttribute('aria-pressed', String(isManual));
-  modeDescription.textContent = isManual
-    ? 'Tú eliges la transcripción, los momentos y la persona que quieres mantener encuadrada.'
-    : 'Analiza el vídeo completo y propone el máximo de clips distintos que tengan calidad suficiente.';
-  trackingLabel.textContent = isManual ? 'Elegir persona pulsando sobre el vídeo' : 'Seguir al que está hablando';
-  trackingHelp.textContent = isManual
-    ? 'En el editor final podrás pulsar sobre la persona en la imagen para fijarla como protagonista.'
-    : 'El modo automático cambiará de hablante cuando detecte un cambio en la conversación.';
-  manualPersonBox.classList.toggle('hidden', !isManual);
+input.addEventListener("change",e=>loadFile(e.target.files[0]));
+["dragenter","dragover"].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add("dragover")}));
+["dragleave","drop"].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove("dragover")}));
+drop.addEventListener("drop",e=>loadFile(e.dataTransfer.files[0]));
+$("removeVideo").addEventListener("click",()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;file=null;video.removeAttribute("src");video.load();input.value="";$("fileInfo").classList.add("hidden");$("videoStage").classList.add("hidden");$("emptyNote").classList.remove("hidden");$("transcribeButton").disabled=true;$("analyzeButton").disabled=true;});
+function setMode(m){const manual=m==="manual";$("automaticMode").classList.toggle("active",!manual);$("manualMode").classList.toggle("active",manual);$("automaticMode").setAttribute("aria-pressed",String(!manual));$("manualMode").setAttribute("aria-pressed",String(manual));$("modeDescription").textContent=manual?"Tú eliges el texto, los momentos y la persona que quieres mantener encuadrada.":"Analiza el vídeo y prepara momentos distintos con calidad suficiente.";$("trackingLabel").textContent=manual?"Elegir persona pulsando sobre el vídeo":"Seguir al que está hablando";$("trackingHelp").textContent=manual?"La selección directa de persona se conectará en la fase de seguimiento.":"El cambio automático de hablante requiere el motor audiovisual de la siguiente fase.";$("manualPersonBox").classList.toggle("hidden",!manual);}
+$("automaticMode").onclick=()=>setMode("auto");$("manualMode").onclick=()=>setMode("manual");
+document.querySelectorAll('input[name="transcription"]').forEach(r=>r.addEventListener("change",()=>{const manual=r.checked&&r.value==="manual";$("transcriptInput").classList.toggle("hidden",!manual);$("transcribeButton").classList.toggle("hidden",manual);}));
+function renderSubtitle(text){
+ const el=$("subtitlePreview");el.className=`subtitle-preview style-${currentStyle}`;el.style.fontSize=`${$("subtitleSize").value}px`;el.style.setProperty("--subtitle-bottom",`${$("subtitlePosition").value}%`);
+ if(currentStyle==="karaoke"){const words=(text||"Tu vídeo tendrá subtítulos limpios y legibles").split(/\s+/);el.innerHTML=words.map((w,i)=>`<span class="word">${escapeHtml(w)}</span>`).join(" ");}
+ else el.textContent=text||"Tu vídeo tendrá subtítulos limpios y legibles";
+ el.classList.toggle("hidden",!$("showSubtitles").checked);
 }
-automaticMode.addEventListener('click', () => setMode('automatic'));
-manualMode.addEventListener('click', () => setMode('manual'));
-
-document.querySelectorAll('input[name="transcription"]').forEach(radio => {
-  radio.addEventListener('change', () => {
-    transcriptInput.classList.toggle('hidden', radio.value !== 'manual' || !radio.checked);
-  });
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+document.querySelectorAll(".style-choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".style-choice").forEach(x=>x.classList.remove("active"));b.classList.add("active");currentStyle=b.dataset.style;renderSubtitle($("transcriptResult").value.slice(0,90));});
+["subtitleSize","subtitlePosition","showSubtitles"].forEach(id=>$(id).addEventListener("input",()=>renderSubtitle($("transcriptResult").value.slice(0,90))));
+$("transcriptResult").addEventListener("input",()=>{const t=$("transcriptResult").value;$("wordCount").textContent=`${t.trim()?t.trim().split(/\s+/).length:0} palabras`;renderSubtitle(t.slice(0,90));$("downloadSrt").disabled=!t.trim();});
+async function loadFFmpeg(){
+ if(ffmpeg)return ffmpeg;ffmpeg=new FFmpeg();ffmpeg.on("log",({message})=>{if(message.includes("time="))$("engineNote").textContent="Extrayendo audio…";});
+ const base="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
+ await ffmpeg.load({coreURL:await toBlobURL(`${base}/ffmpeg-core.js`,"text/javascript"),wasmURL:await toBlobURL(`${base}/ffmpeg-core.wasm`,"application/wasm")});
+ return ffmpeg;
+}
+async function extractAudio(){
+ const engine=await loadFFmpeg();await engine.writeFile("source-video",await fetchFile(file));
+ const code=await engine.exec(["-i","source-video","-vn","-ac","1","-ar","16000","-f","wav","audio.wav"]);
+ if(code!==0)throw new Error("No se pudo extraer el audio. Prueba con un MP4 H.264.");
+ const data=await engine.readFile("audio.wav");return new Blob([data.buffer],{type:"audio/wav"});
+}
+async function wavToFloat(blob){
+ const buf=await blob.arrayBuffer();const ctx=new AudioContext({sampleRate:16000});
+ const decoded=await ctx.decodeAudioData(buf);const ch=decoded.getChannelData(0);const copy=new Float32Array(ch);await ctx.close();return copy;
+}
+$("transcribeButton").addEventListener("click",async()=>{
+ if(!file)return;
+ $("transcribeButton").disabled=true;$("engineNote").textContent="Preparando motor local…";status("Cargando motor de audio…",5);
+ try{
+  if(!asr){env.allowLocalModels=false;asr=await pipeline("automatic-speech-recognition","Xenova/whisper-tiny",{progress_callback:p=>{if(p.status==="progress")status(`Descargando modelo de transcripción (${p.file||"modelo"})…`,Math.min(35,5+(p.progress||0)*.3));}});}
+  status("Extrayendo el audio del vídeo…",40);const wav=await extractAudio();status("Preparando audio…",55);const audio=await wavToFloat(wav);
+  status("Whisper está transcribiendo. Puede tardar…",65);
+  const out=await asr(audio,{language:"spanish",task:"transcribe",return_timestamps:true,chunk_length_s:30,stride_length_s:5});
+  chunks=(out.chunks||[]).map(c=>({start:c.timestamp?.[0]??0,end:c.timestamp?.[1]??0,text:c.text||""})).filter(c=>c.text.trim());
+  $("transcriptResult").value=out.text||chunks.map(c=>c.text).join(" ");$("transcriptStatus").textContent="Transcripción generada localmente";$("transcriptResult").dispatchEvent(new Event("input"));$("downloadSrt").disabled=!chunks.length;status("Transcripción terminada.",100);$("engineNote").textContent="Motor Whisper listo. El texto se ha procesado en este navegador.";
+ }catch(err){console.error(err);status("No se pudo completar la transcripción.",100);$("engineNote").textContent=`Error: ${err.message||err}. Comprueba tu conexión e inténtalo de nuevo.`;}
+ finally{$("transcribeButton").disabled=false;}
 });
+$("analyzeButton").addEventListener("click",()=>{
+ const manual=document.querySelector('input[name="transcription"]:checked').value==="manual";
+ if(manual){$("transcriptResult").value=$("transcriptInput").value.trim();$("transcriptStatus").textContent="Texto introducido manualmente";$("transcriptResult").dispatchEvent(new Event("input"));$("results").scrollIntoView({behavior:"smooth"});}
+ else if(!$("transcriptResult").value.trim()){$("transcribeButton").click();$("results").scrollIntoView({behavior:"smooth"});}
+ else $("results").scrollIntoView({behavior:"smooth"});
+});
+function srtTime(s){const ms=Math.round(s*1000),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),sec=Math.floor(ms%60000/1000),mil=ms%1000;return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")},${String(mil).padStart(3,"0")}`;}
+$("downloadSrt").onclick=()=>{if(!chunks.length)return;const srt=chunks.map((c,i)=>`${i+1}\n${srtTime(c.start)} --> ${srtTime(c.end||c.start+2)}\n${c.text.trim()}`).join("\n\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([srt],{type:"text/srt;charset=utf-8"}));a.download="clipmaster_subtitulos.srt";a.click();URL.revokeObjectURL(a.href);};
+renderSubtitle("Tu vídeo tendrá subtítulos limpios y legibles");

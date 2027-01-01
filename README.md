@@ -1,46 +1,28 @@
-# CLIPMASTER AI
+# CLIPMASTER AI · Motor 0.3
 
-Aplicación web estática para preparar un estudio de clipping automático, pensada para publicarse en GitHub Pages.
+## Qué incluye esta versión
+- Interfaz renovada y responsive.
+- Carga y previsualización local de vídeo.
+- Modo Automático / Manual.
+- Transcripción local con Whisper Tiny mediante Transformers.js.
+- Extracción local de audio con FFmpeg.wasm.
+- Texto de transcripción editable.
+- Vista previa de subtítulos con estilos Limpio, Caja y Karaoke.
+- Tamaño y posición vertical configurables.
+- Exportación de subtítulos SRT cuando Whisper devuelve marcas de tiempo.
 
-## Estado actual: MVP 0.2
+## Qué NO hace todavía
+Esta versión no detecta automáticamente los mejores momentos, no identifica quién habla, no sigue personas, no permite aún seleccionar una persona pulsando sobre ella y no exporta clips de vídeo. Esas partes requieren los siguientes módulos del motor. No se debe confundir la transcripción real con un sistema completo de clipping.
 
-Incluye:
-- Interfaz adaptable a ordenador y móvil.
-- Selección y arrastre de archivos de vídeo.
-- Vista previa local del vídeo.
-- Lectura de nombre, tamaño y duración.
-- Selector de modo automático/manual.
-- Selector entre transcripción automática o texto pegado por el usuario.
-- Diseño del flujo manual para elegir al protagonista pulsando sobre su imagen.
-- No se envía el vídeo a ningún servidor.
+## Publicación en GitHub Pages
+1. Descarga y descomprime el ZIP.
+2. En tu repositorio `-clipmaster-ai`, reemplaza `index.html`, `styles.css`, `app.js` y `README.md` por los de esta carpeta.
+3. Haz Commit changes.
+4. Espera a que GitHub Pages publique la nueva versión y recarga con Ctrl + F5.
 
-Todavía NO incluye:
-- Detección automática de mejores momentos.
-- Transcripción o identificación de quién habla.
-- Seguimiento visual del hablante.
-- Detección real de personas y selección por toque/clic (el control está diseñado, falta conectar el modelo).
-- Recorte 9:16 ni exportación de clips.
-- Subtítulos automáticos.
-
-No se deben confundir los controles de configuración visuales con funciones ya implementadas.
-
-## Publicar en GitHub Pages
-
-1. Crea un repositorio público llamado `clipmaster-ai`.
-2. Sube `index.html`, `styles.css`, `app.js` y `README.md` a la raíz.
-3. En GitHub entra en **Settings → Pages**.
-4. En **Build and deployment**, elige **Deploy from a branch**.
-5. Selecciona `main` y `/ (root)`, y guarda.
-6. Espera a que GitHub publique la web.
-
-## Arquitectura prevista
-
-- GitHub Pages: alojamiento estático.
-- MediaPipe Tasks Vision: detección y seguimiento visual.
-- Detección de voz y diarización local: identificar cambios de hablante.
-- FFmpeg/FFmpeg.wasm: recorte, composición y exportación MP4.
-- Modelos de transcripción locales o WebAssembly: localizar frases y momentos relevantes.
-
-## Nota sobre el modo gratuito
-
-GitHub Pages aloja los archivos de la web; no procesa vídeos. El análisis y renderizado se ejecutarán en el dispositivo del usuario. La velocidad y duración máxima dependerán de la memoria, CPU/GPU y compatibilidad del navegador. La identificación fiable de quién habla requiere combinar audio (diarización/actividad de voz) y vídeo (rostros), no basta con detectar una cara.
+## Requisitos / límites
+- La primera transcripción descarga el modelo Whisper Tiny y los archivos FFmpeg.wasm desde sus distribuidores públicos.
+- El vídeo y el audio se procesan en el navegador; no se suben a un backend de CLIPMASTER.
+- Se necesita conexión para descargar las librerías y el modelo la primera vez.
+- La velocidad depende del PC, memoria RAM, navegador y duración del vídeo. Whisper Tiny prioriza ligereza; puede cometer errores y el texto se puede corregir.
+- Para vídeos largos, conviene probar primero con un archivo corto.
