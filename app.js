@@ -36,7 +36,7 @@ $("transcriptResult").addEventListener("input",()=>{const t=$("transcriptResult"
 async function loadFFmpeg(){
  if(ffmpeg)return ffmpeg;ffmpeg=new FFmpeg();ffmpeg.on("log",({message})=>{if(message.includes("time="))$("engineNote").textContent="Extrayendo audio…";});
  const base="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
- await ffmpeg.load({coreURL:await toBlobURL(`${base}/ffmpeg-core.js`,"text/javascript"),wasmURL:await toBlobURL(`${base}/ffmpeg-core.wasm`,"application/wasm")});
+ await ffmpeg.load({coreURL:await toBlobURL(`${base}/ffmpeg-core.js`,"text/javascript"),wasmURL:await toBlobURL(`${base}/ffmpeg-core.wasm`,"application/wasm"),classWorkerURL:new URL("assets/ffmpeg/worker.js",document.baseURI).href});
  return ffmpeg;
 }
 async function extractAudio(){
