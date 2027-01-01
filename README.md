@@ -1,24 +1,22 @@
-# CLIPMASTER AI — Motor de clipping local
+# CLIPMASTER AI
 
-## Qué hace esta versión
-- Carga el vídeo desde el dispositivo mediante URL local; no lo sube a un servidor de CLIPMASTER.
-- Analiza fotogramas por intervalos adaptados a la duración del vídeo para reducir el trabajo con archivos largos.
-- Usa MediaPipe Object Detector (EfficientDet Lite0) para localizar personas.
-- Puntúa ventanas temporales por presencia de personas, confianza de detección y cambios visuales/movimiento.
-- Selecciona ventanas que no se solapan para evitar clips repetidos del mismo tramo.
-- Exporta clips verticales 9:16 en WebM, sin subtítulos, textos ni marcas de agua.
-- Durante la exportación vuelve a detectar personas para ajustar el encuadre.
+Editor web gratuito para seleccionar y exportar fragmentos de vídeo en vertical 9:16.
 
-## Límites importantes
-- La selección es heurística: detecta personas y movimiento; no entiende semánticamente si una conversación o una frase es viral/interesante.
-- La detección de personas depende de que sean visibles y del modelo descargado.
-- No hay garantía de que un navegador pueda decodificar todos los vídeos de 9 GB. El vídeo se lee localmente, pero el códec, la RAM, el espacio temporal y el navegador imponen límites.
-- La exportación se realiza en tiempo real para conservar el audio y el vídeo.
-- Requiere conexión la primera vez para descargar MediaPipe, su modelo y WASM.
-- Salida WebM; la compatibilidad depende del navegador. Se recomienda Chrome o Edge actualizado.
+## Uso
+1. Abre la web publicada con GitHub Pages.
+2. Selecciona un vídeo local.
+3. En **Automático**, analiza cambios de imagen/movimiento y propone fragmentos separados.
+4. En **Manual**, indica inicio y final y pulsa sobre la persona en la vista previa para elegir el centro del encuadre.
+5. Exporta los clips en WebM.
 
 ## Privacidad
-El archivo de vídeo no se envía a un backend de CLIPMASTER. Los recursos del detector se descargan desde jsDelivr y Google Storage.
+El archivo de vídeo se abre localmente con el navegador mediante una URL temporal. No se carga a un servidor de CLIPMASTER AI.
 
-## Publicación
-GitHub Pages sirve index.html, styles.css y app.js.
+## Límites importantes
+- El modo automático usa diferencias entre fotogramas como heurística; no entiende el diálogo, no detecta momentos virales y no garantiza que los fragmentos sean interesantes.
+- El modo manual permite elegir el punto de encuadre, pero no realiza seguimiento inteligente de una persona en movimiento.
+- La exportación depende de la memoria, los códecs y las capacidades del navegador. Los vídeos muy grandes pueden tardar o no abrirse en algunos equipos.
+- Se necesita conexión para abrir GitHub Pages; el procesamiento del vídeo ocurre en el navegador.
+- La exportación WebM requiere un navegador compatible con MediaRecorder.
+
+Proyecto estático: no necesita servidor propio, claves API ni servicios de pago.
