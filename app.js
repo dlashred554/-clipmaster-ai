@@ -35,10 +35,14 @@ document.querySelectorAll(".style-choice").forEach(b=>b.onclick=()=>{document.qu
 $("transcriptResult").addEventListener("input",()=>{const t=$("transcriptResult").value;$("wordCount").textContent=`${t.trim()?t.trim().split(/\s+/).length:0} palabras`;renderSubtitle(t.slice(0,90));$("downloadSrt").disabled=!t.trim();});
 async function loadFFmpeg(){
  if(ffmpeg)return ffmpeg;ffmpeg=new FFmpeg();ffmpeg.on("log",({message})=>{if(message.includes("time="))$("engineNote").textContent="Extrayendo audio…";});
- const base="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
- // El worker es de tipo module: debe cargar el core ESM, no el build UMD.
- // Las URL directas permiten que el worker importe el módulo y localice el WASM.
- await ffmpeg.load({coreURL:`${base}/ffmpeg-core.js`,wasmURL:`${base}/ffmpeg-core.wasm`,classWorkerURL:"https://dlashred554.github.io/-clipmaster-ai/assets/ffmpeg/worker.js"});
+ const base="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
+ // El worker personalizado carga el core clásico con importScripts().
+ // Convertimos JS y WASM en blob URLs para evitar importar el core UMD como módulo ESM.
+ const [coreURL,wasmURL]=await Promise.all([
+  toBlobURL(`${base}/ffmpeg-core.js`,"text/javascript"),
+  toBlobURL(`${base}/ffmpeg-core.wasm`,"application/wasm")
+ ]);
+ await ffmpeg.load({coreURL,wasmURL,classWorkerURL:"https://dlashred554.github.io/-clipmaster-ai/assets/ffmpeg/worker.js"});
  return ffmpeg;
 }
 async function extractAudio(){
