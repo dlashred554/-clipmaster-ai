@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>CLIPMASTER AI — Estudio de clipping</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="CLIPMASTER AI">
+        <span class="brand-mark">C</span><span>CLIPMASTER <i>AI</i></span>
+      </a>
+      <div class="workspace-label">ESTUDIO</div>
+      <nav>
+        <a class="nav-item active" href="#"><span>▣</span> Crear clips</a>
+        <a class="nav-item" href="#library"><span>▤</span> Biblioteca</a>
+        <a class="nav-item" href="#settings"><span>⚙</span> Ajustes</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="local-pill"><span></span> Procesamiento local</div>
+        <p>Tus vídeos permanecen en tu dispositivo.</p>
+        <div class="version">CLIPMASTER AI · MVP 0.1</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">TU ESTUDIO DE VÍDEO</div>
+          <h1>Crear clips</h1>
+        </div>
+        <div class="top-status"><span class="status-dot"></span> Proyecto local</div>
+      </header>
+
+      <section class="intro">
+        <div>
+          <div class="eyebrow blue">DE VÍDEO LARGO A CLIPS VERTICALES</div>
+          <h2>Encuentra los momentos<br><em>que merecen ser vistos.</em></h2>
+          <p>Prepara tu vídeo y configura el estilo de recorte. El motor de análisis inteligente se añadirá en las siguientes fases.</p>
+        </div>
+        <div class="intro-icon">✂</div>
+      </section>
+
+      <section class="workspace-grid">
+        <div class="panel upload-panel">
+          <div class="panel-heading">
+            <div><span class="step">01</span><h3>Vídeo original</h3></div>
+            <span class="muted small">MP4 · MOV · WEBM</span>
+          </div>
+          <label class="dropzone" id="dropzone" for="videoFile">
+            <input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/webm,video/*">
+            <div class="upload-symbol">↑</div>
+            <strong>Arrastra tu vídeo aquí</strong>
+            <span>o pulsa para seleccionar un archivo</span>
+            <small>El archivo se abre localmente en tu navegador.</small>
+          </label>
+          <div class="file-info hidden" id="fileInfo">
+            <div class="file-icon">▶</div>
+            <div class="file-details"><strong id="fileName">—</strong><span id="fileMeta">—</span></div>
+            <button class="text-button" id="removeVideo" type="button">Quitar</button>
+          </div>
+          <div class="preview-wrap hidden" id="previewWrap">
+            <video id="sourceVideo" controls playsinline></video>
+          </div>
+          <div class="empty-note" id="emptyNote">Todavía no has seleccionado ningún vídeo.</div>
+        </div>
+
+        <div class="panel settings-panel" id="settings">
+          <div class="panel-heading"><div><span class="step">02</span><h3>Configuración</h3></div></div>
+          <div class="setting">
+            <label>Formato de salida</label>
+            <div class="format-choice selected"><span class="phone-icon">▯</span><div><b>Vertical 9:16</b><small>1080 × 1920 · TikTok / Reels / Shorts</small></div><span class="check">✓</span></div>
+          </div>
+          <div class="setting">
+            <label>Seguimiento de personas</label>
+            <div class="select-like"><span>🎙</span><b>Seguir al que está hablando</b><span class="auto-tag">AUTO</span></div>
+            <small class="help">La versión final combinará detección de voz y seguimiento visual para cambiar de hablante con transiciones suaves.</small>
+          </div>
+          <div class="setting">
+            <label>Selección de clips</label>
+            <div class="select-like"><span>✦</span><b>Máximos posibles · sin repetidos</b></div>
+            <small class="help">Se priorizarán momentos distintos y con contexto suficiente, evitando publicar varias veces la misma escena.</small>
+          </div>
+          <div class="setting">
+            <label>Subtítulos</label>
+            <div class="toggle-row"><span>Subtítulos automáticos</span><span class="coming">FASE SIGUIENTE</span></div>
+          </div>
+          <button class="primary-button" id="analyzeButton" disabled><span>✦</span> Analizar vídeo completo <span>→</span></button>
+          <p class="button-hint" id="buttonHint">Selecciona un vídeo para continuar.</p>
+        </div>
+      </section>
+
+      <section class="panel progress-panel hidden" id="progressPanel">
+        <div class="panel-heading"><div><span class="step">03</span><h3>Preparación del vídeo</h3></div><span class="muted small" id="progressLabel">0%</span></div>
+        <div class="progress-track"><div id="progressBar"></div></div>
+        <p id="progressText">Leyendo información del vídeo…</p>
+      </section>
+
+      <section class="panel results-panel" id="library">
+        <div class="panel-heading">
+          <div><span class="step">04</span><h3>Tus clips</h3></div>
+          <span class="muted small" id="clipCount">0 clips</span>
+        </div>
+        <div class="results-empty">
+          <div class="results-art">▱</div>
+          <strong>Aún no hay clips</strong>
+          <p>Cuando el motor de análisis esté conectado, aquí aparecerán los momentos seleccionados, listos para revisar y descargar.</p>
+        </div>
+      </section>
+
+      <footer>CLIPMASTER AI <span>·</span> Hecho para editar localmente <span>·</span> Los derechos del vídeo original siguen siendo de su titular.</footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
