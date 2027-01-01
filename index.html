@@ -22,7 +22,7 @@
       <div class="sidebar-bottom">
         <div class="local-pill"><span></span> Procesamiento local</div>
         <p>Tus vídeos permanecen en tu dispositivo.</p>
-        <div class="version">CLIPMASTER AI · MVP 0.1</div>
+        <div class="version">CLIPMASTER AI · MVP 0.2</div>
       </div>
     </aside>
 
@@ -75,9 +75,29 @@
             <div class="format-choice selected"><span class="phone-icon">▯</span><div><b>Vertical 9:16</b><small>1080 × 1920 · TikTok / Reels / Shorts</small></div><span class="check">✓</span></div>
           </div>
           <div class="setting">
-            <label>Seguimiento de personas</label>
-            <div class="select-like"><span>🎙</span><b>Seguir al que está hablando</b><span class="auto-tag">AUTO</span></div>
-            <small class="help">La versión final combinará detección de voz y seguimiento visual para cambiar de hablante con transiciones suaves.</small>
+            <label>Modo de edición</label>
+            <div class="mode-switch" role="group" aria-label="Modo de edición">
+              <button class="mode-button active" id="automaticMode" type="button" aria-pressed="true"><span>✦</span><b>Automático</b><small>La IA decide</small></button>
+              <button class="mode-button" id="manualMode" type="button" aria-pressed="false"><span>⌘</span><b>Manual</b><small>Tú controlas</small></button>
+            </div>
+            <small class="help" id="modeDescription">Analiza el vídeo completo y propone el máximo de clips distintos que tengan calidad suficiente.</small>
+          </div>
+          <div class="setting">
+            <label>Transcripción</label>
+            <div class="choice-stack">
+              <label class="choice-row"><input type="radio" name="transcription" value="auto" checked><span><b>Generarla automáticamente</b><small>La aplicación transcribirá el audio.</small></span></label>
+              <label class="choice-row"><input type="radio" name="transcription" value="manual"><span><b>Pegar mi transcripción</b><small>Usar texto que yo proporcione.</small></span></label>
+            </div>
+            <textarea id="transcriptInput" class="transcript-input hidden" rows="5" placeholder="Pega aquí la transcripción del vídeo..."></textarea>
+          </div>
+          <div class="setting">
+            <label>Encuadre del personaje</label>
+            <div class="select-like"><span>🎙</span><b id="trackingLabel">Seguir al que está hablando</b><span class="auto-tag">AUTO</span></div>
+            <small class="help" id="trackingHelp">El modo automático cambiará de hablante cuando detecte un cambio en la conversación.</small>
+            <div class="manual-person-box hidden" id="manualPersonBox">
+              <div class="manual-person-icon">◎</div>
+              <div><b>Seleccionar persona en el vídeo</b><small>En el editor manual podrás pulsar directamente sobre la persona que quieras seguir. La detección visual se conectará en la fase del motor de seguimiento.</small></div>
+            </div>
           </div>
           <div class="setting">
             <label>Selección de clips</label>
@@ -107,7 +127,7 @@
         <div class="results-empty">
           <div class="results-art">▱</div>
           <strong>Aún no hay clips</strong>
-          <p>Cuando el motor de análisis esté conectado, aquí aparecerán los momentos seleccionados, listos para revisar y descargar.</p>
+          <p>Los clips aparecerán aquí cuando se conecte el motor real de análisis, seguimiento y exportación. Esta versión todavía no genera archivos de vídeo.</p>
         </div>
       </section>
 

@@ -80,3 +80,37 @@ analyzeButton.addEventListener('click', () => {
   buttonHint.textContent = 'La preparación local ha terminado.';
   progressPanel.scrollIntoView({behavior:'smooth', block:'nearest'});
 });
+
+
+// UI state for automatic/manual editing and transcription preference.
+const automaticMode = document.getElementById('automaticMode');
+const manualMode = document.getElementById('manualMode');
+const modeDescription = document.getElementById('modeDescription');
+const transcriptInput = document.getElementById('transcriptInput');
+const manualPersonBox = document.getElementById('manualPersonBox');
+const trackingLabel = document.getElementById('trackingLabel');
+const trackingHelp = document.getElementById('trackingHelp');
+
+function setMode(mode) {
+  const isManual = mode === 'manual';
+  automaticMode.classList.toggle('active', !isManual);
+  manualMode.classList.toggle('active', isManual);
+  automaticMode.setAttribute('aria-pressed', String(!isManual));
+  manualMode.setAttribute('aria-pressed', String(isManual));
+  modeDescription.textContent = isManual
+    ? 'Tú eliges la transcripción, los momentos y la persona que quieres mantener encuadrada.'
+    : 'Analiza el vídeo completo y propone el máximo de clips distintos que tengan calidad suficiente.';
+  trackingLabel.textContent = isManual ? 'Elegir persona pulsando sobre el vídeo' : 'Seguir al que está hablando';
+  trackingHelp.textContent = isManual
+    ? 'En el editor final podrás pulsar sobre la persona en la imagen para fijarla como protagonista.'
+    : 'El modo automático cambiará de hablante cuando detecte un cambio en la conversación.';
+  manualPersonBox.classList.toggle('hidden', !isManual);
+}
+automaticMode.addEventListener('click', () => setMode('automatic'));
+manualMode.addEventListener('click', () => setMode('manual'));
+
+document.querySelectorAll('input[name="transcription"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    transcriptInput.classList.toggle('hidden', radio.value !== 'manual' || !radio.checked);
+  });
+});

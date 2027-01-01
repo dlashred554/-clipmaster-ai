@@ -2,19 +2,23 @@
 
 Aplicación web estática para preparar un estudio de clipping automático, pensada para publicarse en GitHub Pages.
 
-## Estado actual: MVP 0.1
+## Estado actual: MVP 0.2
 
 Incluye:
 - Interfaz adaptable a ordenador y móvil.
 - Selección y arrastre de archivos de vídeo.
 - Vista previa local del vídeo.
 - Lectura de nombre, tamaño y duración.
+- Selector de modo automático/manual.
+- Selector entre transcripción automática o texto pegado por el usuario.
+- Diseño del flujo manual para elegir al protagonista pulsando sobre su imagen.
 - No se envía el vídeo a ningún servidor.
 
 Todavía NO incluye:
 - Detección automática de mejores momentos.
 - Transcripción o identificación de quién habla.
 - Seguimiento visual del hablante.
+- Detección real de personas y selección por toque/clic (el control está diseñado, falta conectar el modelo).
 - Recorte 9:16 ni exportación de clips.
 - Subtítulos automáticos.
 
