@@ -29,11 +29,13 @@ async function initDetector(){
  detector=await ObjectDetector.createFromOptions(vision,{baseOptions:{modelAssetPath:MODEL_URL,delegate:"CPU"},runningMode:"VIDEO",scoreThreshold:.35,categoryAllowlist:["person"]});
 }
 function seek(t){
+ const target=Math.min(Math.max(0,t),Math.max(0,video.duration-.05));
+ if(video.readyState>=2&&!video.seeking&&Math.abs(video.currentTime-target)<.05)return Promise.resolve();
  return new Promise((resolve,reject)=>{
   const done=()=>{cleanup();resolve();},err=()=>{cleanup();reject(new Error("No se pudo analizar este vídeo."));};
   const cleanup=()=>{video.removeEventListener("seeked",done);video.removeEventListener("error",err);};
   video.addEventListener("seeked",done,{once:true});video.addEventListener("error",err,{once:true});
-  video.currentTime=Math.min(Math.max(0,t),Math.max(0,video.duration-.05));
+  video.currentTime=target;
  });
 }
 async function scan(){
